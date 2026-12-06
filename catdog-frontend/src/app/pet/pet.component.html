@@ -1,0 +1,156 @@
+<section
+  class="timeline-section"
+  aria-label="Linha do tempo de cuidados"
+  *ngIf="vm$ | async as vm"
+>
+  <ng-container *ngIf="vm.pet">
+    <div class="timeline-header">
+      <h2 class="timeline-heading">Linha do tempo</h2>
+
+      <div class="timeline-controls">
+        <div class="control-group">
+          <label for="timeline-tipo-filtro" class="visually-hidden">
+            Filtrar por tipo de evento
+          </label>
+          <select
+            id="timeline-tipo-filtro"
+            class="cd-select"
+            [value]="selectedTipoId"
+            (change)="onTipoChange($event)"
+          >
+            <option value="">Todos os tipos</option>
+            <option *ngFor="let tipo of tiposEvento$ | async" [value]="tipo.id">
+              {{ tipo.nome }}
+            </option>
+          </select>
+        </div>
+
+        <div class="control-group control-search">
+          <label for="timeline-busca-filtro" class="visually-hidden">
+            Buscar por legenda ou parceiro
+          </label>
+          <input
+            id="timeline-busca-filtro"
+            type="search"
+            class="cd-input"
+            [value]="searchTerm"
+            (input)="onSearchChange($event)"
+            placeholder="Buscar descrição ou parceiro..."
+          />
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="error$ | async as errorMsg" class="cd-banner cd-banner-error" role="alert">
+      <span>{{ errorMsg }}</span>
+      <button type="button" class="cd-btn-secondary cd-btn-sm" (click)="reloadEventos()">
+        Tentar novamente
+      </button>
+    </div>
+
+    <div *ngIf="loading$ | async" class="cd-loading" role="status" aria-live="polite">
+      <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+      <span>Carregando linha do tempo...</span>
+    </div>
+
+    <ol class="timeline-list" *ngIf="vm.eventos.length > 0; else emptyTimeline">
+      <li
+        class="timeline-entry"
+        *ngFor="let evento of vm.eventos; trackBy: trackByEventoId"
+      >
+        <span
+          class="timeline-dot"
+          [style.background-color]="getTipo(evento.tipoEventoId).cor"
+          aria-hidden="true"
+        ></span>
+
+        <article class="timeline-body">
+          <div class="timeline-meta">
+            <span
+              class="timeline-category"
+              [style.color]="getTipo(evento.tipoEventoId).cor"
+            >
+              <i [class]="getTipo(evento.tipoEventoId).icone" aria-hidden="true"></i>
+              {{ evento.tipoEventoNome }}
+            </span>
+
+            <time
+              class="timeline-date cd-tabular"
+              [attr.datetime]="evento.dataEvento"
+            >
+              {{ evento.dataEvento | date:'dd/MM/yyyy HH:mm':'':'pt-BR' }}
+            </time>
+
+            <div class="timeline-actions">
+              <ng-container *ngIf="confirmDeleteId === evento.id; else deleteTrigger">
+                <button
+                  type="button"
+                  class="cd-btn-danger cd-btn-sm"
+                  [disabled]="deletingId === evento.id"
+                  (click)="confirmDelete(evento.id)"
+                >
+                  {{ deletingId === evento.id ? 'Excluindo...' : 'Confirmar' }}
+                </button>
+                <button
+                  type="button"
+                  class="cd-btn-ghost cd-btn-sm"
+                  [disabled]="deletingId === evento.id"
+                  (click)="cancelDelete()"
+                >
+                  Cancelar
+                </button>
+              </ng-container>
+              <ng-template #deleteTrigger>
+                <button
+                  type="button"
+                  class="cd-btn-ghost cd-btn-sm"
+                  [attr.aria-label]="'Excluir evento ' + evento.tipoEventoNome"
+                  (click)="requestDelete(evento.id)"
+                >
+                  <i class="pi pi-trash" aria-hidden="true"></i>
+                </button>
+              </ng-template>
+            </div>
+          </div>
+
+          <p class="timeline-partner" *ngIf="evento.entidadeNome">
+            <i class="pi pi-building" aria-hidden="true"></i>
+            {{ evento.entidadeNome }}
+          </p>
+
+          <p class="timeline-caption">{{ evento.legenda }}</p>
+
+          <figure class="timeline-figure" *ngIf="evento.fotoUrl">
+            <img
+              [src]="evento.fotoUrl"
+              [alt]="evento.tipoEventoNome + ' de ' + evento.animalNome"
+              class="timeline-photo"
+              loading="lazy"
+            />
+          </figure>
+        </article>
+      </li>
+    </ol>
+
+    <ng-template #emptyTimeline>
+      <ng-container *ngIf="(loading$ | async) === false">
+        <div class="cd-empty" *ngIf="vm.hasActiveFilters; else noPetEvents">
+          <p>Nenhum registro encontrado para os filtros aplicados.</p>
+          <button type="button" class="cd-btn-secondary" (click)="clearFilters()">
+            Limpar filtros
+          </button>
+        </div>
+
+        <ng-template #noPetEvents>
+          <div class="cd-empty">
+            <p>{{ vm.pet.nome }} ainda não tem eventos na linha do tempo.</p>
+            <a routerLink="/app-evento" class="cd-btn-primary">
+              <i class="pi pi-plus" aria-hidden="true"></i>
+              Registrar primeiro evento
+            </a>
+          </div>
+        </ng-template>
+      </ng-container>
+    </ng-template>
+  </ng-container>
+</section>

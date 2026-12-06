@@ -1,0 +1,25 @@
+<div class="cd-shell">
+  <div
+    *ngIf="(isOnline$ | async) === false"
+    class="cd-banner cd-banner-offline"
+    role="status"
+    aria-live="polite"
+  >
+    <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+    <span>Você está offline. Seus registros continuam salvos neste dispositivo.</span>
+  </div>
+
+  <div
+    *ngIf="updateAvailable$ | async"
+    class="cd-banner cd-banner-update"
+    role="status"
+    aria-live="polite"
+  >
+    <span>Nova versão do CatDog disponível.</span>
+    <button type="button" class="cd-btn-primary cd-btn-sm" (click)="atualizarApp()">
+      Atualizar
+    </button>
+  </div>
+
+  <router-outlet></router-outlet>
+</div>

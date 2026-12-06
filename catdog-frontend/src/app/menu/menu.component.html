@@ -1,0 +1,85 @@
+<ng-container *ngIf="{ user: currentUser$ | async, canInstall: canInstall$ | async } as vm">
+  <header class="cd-topbar">
+    <div class="cd-topbar-inner">
+      <a class="cd-brand" [routerLink]="getHomeRoute(vm.user)" aria-label="CatDog, ir para o início">
+        <img
+          src="assets/imagens/logo_alpha_thumb.png"
+          alt=""
+          class="cd-brand-logo"
+          width="36"
+          height="36"
+        />
+        <span class="cd-brand-name">CatDog</span>
+      </a>
+
+      <nav class="cd-desktop-nav" aria-label="Navegação principal">
+        <a
+          class="cd-nav-link"
+          [routerLink]="getHomeRoute(vm.user)"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          Início
+        </a>
+        <a
+          class="cd-nav-link"
+          routerLink="/app-evento"
+          routerLinkActive="is-active"
+        >
+          Novo evento
+        </a>
+      </nav>
+
+      <div class="cd-topbar-actions">
+        <button
+          *ngIf="vm.canInstall"
+          type="button"
+          class="cd-btn-secondary cd-btn-sm cd-install-btn"
+          (click)="instalarApp()"
+        >
+          <i class="pi pi-download" aria-hidden="true"></i>
+          <span class="cd-install-label">Instalar app</span>
+        </button>
+
+        <span *ngIf="getDisplayName(vm.user)" class="cd-user-name">
+          {{ getDisplayName(vm.user) }}
+        </span>
+
+        <button
+          type="button"
+          class="cd-btn-ghost cd-btn-sm cd-desktop-logout"
+          (click)="sair()"
+        >
+          <i class="pi pi-sign-out" aria-hidden="true"></i>
+          <span>Sair</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="cd-bottom-nav" aria-label="Navegação móvel">
+    <a
+      class="cd-bottom-item"
+      [routerLink]="getHomeRoute(vm.user)"
+      routerLinkActive="is-active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      <i class="pi pi-home" aria-hidden="true"></i>
+      <span>Início</span>
+    </a>
+
+    <a
+      class="cd-bottom-item"
+      routerLink="/app-evento"
+      routerLinkActive="is-active"
+    >
+      <i class="pi pi-plus-circle" aria-hidden="true"></i>
+      <span>Novo evento</span>
+    </a>
+
+    <button type="button" class="cd-bottom-item" (click)="sair()">
+      <i class="pi pi-sign-out" aria-hidden="true"></i>
+      <span>Sair</span>
+    </button>
+  </nav>
+</ng-container>

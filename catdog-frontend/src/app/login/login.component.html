@@ -1,0 +1,195 @@
+<main class="cd-login-stage">
+  <section class="cd-login-card cd-surface" aria-labelledby="login-heading">
+    <header class="cd-login-header">
+      <div class="cd-login-brand">
+        <img
+          src="assets/imagens/logo_alpha_thumb.png"
+          alt="Logo CatDog"
+          class="cd-login-logo"
+          width="52"
+          height="52"
+        />
+        <h1 id="login-heading" class="cd-login-title">CatDog</h1>
+      </div>
+      <p class="cd-login-subtitle cd-text-secondary">
+        Organize a saúde, os cuidados e as memórias dos seus pets em uma única linha do tempo.
+      </p>
+    </header>
+
+    <div class="cd-login-mode">
+      <div class="cd-segmented" role="tablist" aria-label="Modo de acesso">
+        <button
+          type="button"
+          class="cd-segmented-btn"
+          role="tab"
+          [attr.aria-selected]="mode === 'login'"
+          [class.is-active]="mode === 'login'"
+          (click)="setMode('login')"
+        >
+          Entrar
+        </button>
+        <button
+          type="button"
+          class="cd-segmented-btn"
+          role="tab"
+          [attr.aria-selected]="mode === 'register'"
+          [class.is-active]="mode === 'register'"
+          (click)="setMode('register')"
+        >
+          Criar conta
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="errorMessage" class="cd-banner cd-banner-error cd-login-error" role="alert">
+      <span>{{ errorMessage }}</span>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submeter()" class="cd-login-form" novalidate>
+      <ng-container *ngIf="mode === 'register'">
+        <div class="cd-field">
+          <span class="cd-label" id="perfil-label">Como você acessa</span>
+          <div class="cd-segmented" role="radiogroup" aria-labelledby="perfil-label">
+            <button
+              type="button"
+              class="cd-segmented-btn"
+              role="radio"
+              [attr.aria-checked]="perfilSelecionado === 'Tutor(a)'"
+              [class.is-active]="perfilSelecionado === 'Tutor(a)'"
+              (click)="selecionarPerfil('Tutor(a)')"
+            >
+              Tutor(a)
+            </button>
+            <button
+              type="button"
+              class="cd-segmented-btn"
+              role="radio"
+              [attr.aria-checked]="perfilSelecionado === 'Entidade Parceira'"
+              [class.is-active]="perfilSelecionado === 'Entidade Parceira'"
+              (click)="selecionarPerfil('Entidade Parceira')"
+            >
+              Entidade Parceira
+            </button>
+          </div>
+        </div>
+
+        <div class="cd-field">
+          <label for="login-nome" class="cd-label">
+            {{ perfilSelecionado === 'Tutor(a)' ? 'Seu nome' : 'Nome da clínica ou parceiro' }}
+          </label>
+          <input
+            id="login-nome"
+            type="text"
+            class="cd-input"
+            formControlName="nome"
+            autocomplete="name"
+            [placeholder]="perfilSelecionado === 'Tutor(a)' ? 'Ex.: Maria Silva' : 'Ex.: Clínica Vida Animal'"
+          />
+          <span
+            *ngIf="form.get('nome')?.invalid && form.get('nome')?.touched"
+            class="cd-field-error"
+            role="alert"
+          >
+            Informe um nome com pelo menos 2 caracteres.
+          </span>
+        </div>
+      </ng-container>
+
+      <div class="cd-field">
+        <label for="login-email" class="cd-label">E-mail</label>
+        <input
+          id="login-email"
+          type="email"
+          class="cd-input"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="voce@exemplo.com"
+        />
+        <span
+          *ngIf="form.get('email')?.invalid && form.get('email')?.touched"
+          class="cd-field-error"
+          role="alert"
+        >
+          Informe um endereço de e-mail válido.
+        </span>
+      </div>
+
+      <div class="cd-field">
+        <label for="login-senha" class="cd-label">Senha</label>
+        <input
+          id="login-senha"
+          type="password"
+          class="cd-input"
+          formControlName="senha"
+          [attr.autocomplete]="mode === 'login' ? 'current-password' : 'new-password'"
+          placeholder="Mínimo 6 caracteres"
+        />
+        <span
+          *ngIf="form.get('senha')?.invalid && form.get('senha')?.touched"
+          class="cd-field-error"
+          role="alert"
+        >
+          A senha deve ter pelo menos 6 caracteres.
+        </span>
+      </div>
+
+      <ng-container *ngIf="mode === 'register' && perfilSelecionado === 'Entidade Parceira'">
+        <div class="cd-field">
+          <label for="login-tipo-entidade" class="cd-label">Especialidade (opcional)</label>
+          <input
+            id="login-tipo-entidade"
+            type="text"
+            class="cd-input"
+            formControlName="tipoEntidade"
+            placeholder="Ex.: Clínica Veterinária, Banho e Tosa, Creche"
+          />
+        </div>
+
+        <div class="cd-field">
+          <label for="login-endereco" class="cd-label">Endereço (opcional)</label>
+          <input
+            id="login-endereco"
+            type="text"
+            class="cd-input"
+            formControlName="endereco"
+            placeholder="Ex.: Rua das Flores, 120, São Paulo"
+          />
+        </div>
+
+        <div class="cd-field">
+          <label for="login-telefone" class="cd-label">Telefone (opcional)</label>
+          <input
+            id="login-telefone"
+            type="tel"
+            class="cd-input"
+            formControlName="telefone"
+            placeholder="Ex.: (11) 99999-9999"
+          />
+        </div>
+      </ng-container>
+
+      <button type="submit" class="cd-btn-primary cd-btn-block" [disabled]="isSubmitting">
+        {{
+          isSubmitting
+            ? (mode === 'login' ? 'Entrando...' : 'Criando conta...')
+            : (mode === 'login' ? 'Entrar' : 'Criar conta')
+        }}
+      </button>
+    </form>
+
+    <div *ngIf="canInstall$ | async" class="cd-login-pwa">
+      <button
+        type="button"
+        class="cd-btn-ghost cd-btn-sm cd-btn-block"
+        (click)="instalarApp()"
+      >
+        <i class="pi pi-download" aria-hidden="true"></i>
+        <span>Instalar CatDog neste dispositivo</span>
+      </button>
+    </div>
+
+    <p *ngIf="showIosInstallHint$ | async" class="cd-login-ios cd-text-sm cd-text-muted">
+      Para instalar no iPhone ou iPad, toque em Compartilhar no Safari e escolha Adicionar à Tela de Início.
+    </p>
+  </section>
+</main>

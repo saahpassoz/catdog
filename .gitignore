@@ -1,0 +1,23 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vs/
+.idea/
+
+# Local SQLite databases & uploads
+*.db
+*.db-shm
+*.db-wal
+catdog-backend/catdog-backend-api/wwwroot/uploads/
+
+# Build outputs & dependencies (also covered by subproject .gitignore)
+node_modules/
+dist/
+.angular/
+bin/
+obj/
+out/
+publish/
+TestResults/

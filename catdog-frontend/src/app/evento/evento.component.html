@@ -1,0 +1,165 @@
+<app-menu *ngIf="!embedded"></app-menu>
+
+<main class="cd-page composer-page" *ngIf="!embedded; else embeddedView">
+  <ng-container *ngTemplateOutlet="composerContent"></ng-container>
+</main>
+
+<ng-template #embeddedView>
+  <section class="composer-embedded" aria-label="Registrar novo evento">
+    <ng-container *ngTemplateOutlet="composerContent"></ng-container>
+  </section>
+</ng-template>
+
+<ng-template #composerContent>
+  <header class="composer-header">
+    <h1 *ngIf="!embedded">Novo evento</h1>
+    <h2 *ngIf="embedded">Registrar atendimento</h2>
+    <p class="cd-text-secondary">
+      Registre consultas, vacinas, banhos, passeios ou observações na linha do tempo do pet.
+    </p>
+  </header>
+
+  <div class="cd-banner cd-banner-success" role="status" *ngIf="savedPetName">
+    <span>Evento registrado na linha do tempo de {{ savedPetName }}.</span>
+  </div>
+
+  <div class="cd-banner cd-banner-error" role="alert" *ngIf="submitError">
+    <span>{{ submitError }}</span>
+  </div>
+
+  <form
+    [formGroup]="eventoForm"
+    (ngSubmit)="salvar(photoInput)"
+    novalidate
+    class="composer-form cd-surface"
+  >
+    <div class="composer-grid">
+      <div class="cd-field">
+        <label for="evento-pet" class="cd-label">Pet</label>
+        <select id="evento-pet" class="cd-select" formControlName="animalId">
+          <option value="" disabled>Selecione um pet</option>
+          <option *ngFor="let pet of pets$ | async" [value]="pet.id">
+            {{ pet.nome }} ({{ pet.especie }})
+          </option>
+        </select>
+        <span
+          class="cd-field-error"
+          *ngIf="eventoForm.get('animalId')?.touched && eventoForm.get('animalId')?.invalid"
+        >
+          Selecione o pet para este registro.
+        </span>
+      </div>
+
+      <div class="cd-field">
+        <label for="evento-data" class="cd-label">Data e hora do evento</label>
+        <input
+          id="evento-data"
+          type="datetime-local"
+          class="cd-input cd-tabular"
+          formControlName="dataEvento"
+        />
+        <span
+          class="cd-field-error"
+          *ngIf="eventoForm.get('dataEvento')?.touched && eventoForm.get('dataEvento')?.invalid"
+        >
+          Informe a data e a hora do evento.
+        </span>
+      </div>
+
+      <div class="cd-field">
+        <label for="evento-tipo" class="cd-label">Tipo de evento</label>
+        <select id="evento-tipo" class="cd-select" formControlName="tipoEventoId">
+          <option value="" disabled>Selecione o tipo</option>
+          <option *ngFor="let tipo of tiposEvento$ | async" [value]="tipo.id">
+            {{ tipo.nome }}
+          </option>
+        </select>
+        <span
+          class="cd-field-error"
+          *ngIf="eventoForm.get('tipoEventoId')?.touched && eventoForm.get('tipoEventoId')?.invalid"
+        >
+          Selecione o tipo de evento.
+        </span>
+      </div>
+
+      <div class="cd-field">
+        <label for="evento-entidade" class="cd-label">
+          {{ isEntidadePerfil ? 'Entidade responsável' : 'Clínica ou parceiro (opcional)' }}
+        </label>
+        <select id="evento-entidade" class="cd-select" formControlName="entidadeId">
+          <option value="">
+            {{ isEntidadePerfil ? entidadeAtualNome : 'Nenhum (registro próprio)' }}
+          </option>
+          <option *ngFor="let ent of entidadesParceiras$ | async" [value]="ent.id">
+            {{ ent.nome }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cd-field">
+      <label for="evento-foto" class="cd-label">Foto do evento (opcional)</label>
+      <input
+        #photoInput
+        id="evento-foto"
+        type="file"
+        accept="image/*"
+        class="cd-input"
+        (change)="onPhotoSelected($event)"
+      />
+      <span class="cd-field-hint">
+        A imagem é redimensionada automaticamente antes do envio.
+      </span>
+      <span class="cd-field-error" *ngIf="photoError">{{ photoError }}</span>
+
+      <div class="photo-preview" *ngIf="photoPreview">
+        <img [src]="photoPreview" alt="Pré-visualização da foto do evento" class="photo-thumb" />
+        <button
+          type="button"
+          class="cd-btn-ghost cd-btn-sm"
+          (click)="removePhoto(photoInput)"
+        >
+          Remover foto
+        </button>
+      </div>
+    </div>
+
+    <div class="cd-field">
+      <label for="evento-legenda" class="cd-label">Descrição e observações</label>
+      <textarea
+        id="evento-legenda"
+        rows="4"
+        class="cd-textarea"
+        formControlName="legenda"
+        placeholder="Descreva o atendimento, vacina aplicada, comportamento ou recomendações..."
+      ></textarea>
+      <span
+        class="cd-field-error"
+        *ngIf="eventoForm.get('legenda')?.touched && eventoForm.get('legenda')?.invalid"
+      >
+        Escreva uma breve descrição do evento (mínimo 3 caracteres).
+      </span>
+    </div>
+
+    <div class="composer-actions">
+      <a
+        *ngIf="!embedded"
+        [routerLink]="isEntidadePerfil ? '/app-home-entidade' : '/app-home-tutor'"
+        class="cd-btn-ghost"
+      >
+        Cancelar
+      </a>
+      <button
+        type="submit"
+        class="cd-btn-primary"
+        [disabled]="eventoForm.invalid || isProcessingPhoto || isSaving"
+      >
+        {{
+          isProcessingPhoto
+            ? 'Processando foto...'
+            : (isSaving ? 'Salvando...' : 'Salvar evento')
+        }}
+      </button>
+    </div>
+  </form>
+</ng-template>

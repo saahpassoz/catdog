@@ -1,0 +1,102 @@
+<app-menu></app-menu>
+
+<main class="cd-page entidade-workspace">
+  <header class="entidade-header">
+    <h1>{{ (currentUser$ | async)?.nome || 'Entidade Parceira' }}</h1>
+    <p class="cd-text-secondary">
+      Registre atendimentos e acompanhe os lançamentos recentes na linha do tempo dos pets.
+    </p>
+  </header>
+
+  <div class="entidade-grid">
+    <div class="entidade-composer">
+      <app-evento [embedded]="true"></app-evento>
+    </div>
+
+    <section class="recent-section" aria-label="Registros recentes">
+      <h2 class="recent-heading">Registros recentes</h2>
+
+      <div *ngIf="error$ | async as errorMsg" class="cd-banner cd-banner-error" role="alert">
+        <span>{{ errorMsg }}</span>
+        <button type="button" class="cd-btn-secondary cd-btn-sm" (click)="loadWorkspace()">
+          Tentar novamente
+        </button>
+      </div>
+
+      <div *ngIf="loading$ | async" class="cd-loading" role="status" aria-live="polite">
+        <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+        <span>Carregando atendimentos...</span>
+      </div>
+
+      <ng-container *ngIf="eventos$ | async as eventos">
+        <ol class="recent-list" *ngIf="eventos.length > 0; else emptyRecent">
+          <li
+            class="recent-item"
+            *ngFor="let evento of eventos; trackBy: trackByEventoId"
+          >
+            <div class="recent-meta">
+              <strong class="recent-pet">{{ evento.animalNome }}</strong>
+              <span
+                class="recent-type"
+                [style.color]="getTipo(evento.tipoEventoId).cor"
+              >
+                <i [class]="getTipo(evento.tipoEventoId).icone" aria-hidden="true"></i>
+                {{ evento.tipoEventoNome }}
+              </span>
+              <time
+                class="recent-date cd-tabular"
+                [attr.datetime]="evento.dataEvento"
+              >
+                {{ evento.dataEvento | date:'dd/MM/yyyy HH:mm':'':'pt-BR' }}
+              </time>
+            </div>
+
+            <p class="recent-partner" *ngIf="evento.entidadeNome">
+              {{ evento.entidadeNome }}
+            </p>
+
+            <p class="recent-caption">{{ evento.legenda }}</p>
+
+            <div class="recent-actions">
+              <ng-container *ngIf="confirmDeleteId === evento.id; else removeBtn">
+                <button
+                  type="button"
+                  class="cd-btn-danger cd-btn-sm"
+                  [disabled]="deletingId === evento.id"
+                  (click)="confirmDelete(evento.id)"
+                >
+                  {{ deletingId === evento.id ? 'Excluindo...' : 'Confirmar' }}
+                </button>
+                <button
+                  type="button"
+                  class="cd-btn-ghost cd-btn-sm"
+                  [disabled]="deletingId === evento.id"
+                  (click)="cancelDelete()"
+                >
+                  Cancelar
+                </button>
+              </ng-container>
+              <ng-template #removeBtn>
+                <button
+                  type="button"
+                  class="cd-btn-ghost cd-btn-sm"
+                  [attr.aria-label]="'Excluir registro de ' + evento.animalNome"
+                  (click)="requestDelete(evento.id)"
+                >
+                  <i class="pi pi-trash" aria-hidden="true"></i>
+                  Excluir
+                </button>
+              </ng-template>
+            </div>
+          </li>
+        </ol>
+
+        <ng-template #emptyRecent>
+          <div class="cd-empty" *ngIf="(loading$ | async) === false">
+            <p>Nenhum atendimento registrado ainda.</p>
+          </div>
+        </ng-template>
+      </ng-container>
+    </section>
+  </div>
+</main>

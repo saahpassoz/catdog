@@ -1,0 +1,55 @@
+.composer-page { max-width: 48rem; }
+
+.composer-header { margin-bottom: 1.25rem; }
+
+.composer-header h1,
+.composer-header h2 {
+  margin: 0 0 0.375rem;
+  font-size: var(--text-heading);
+}
+
+.composer-header p { margin: 0; font-size: var(--text-body); max-width: 60ch; }
+
+.composer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  padding: 1.5rem;
+}
+
+.composer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.photo-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-top: 0.5rem;
+}
+
+.photo-thumb {
+  width: 5.5rem;
+  height: 4rem;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.composer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .composer-form { padding: 1.125rem; }
+  .composer-grid { grid-template-columns: 1fr; }
+  .composer-actions { flex-direction: column-reverse; align-items: stretch; }
+  .composer-actions .cd-btn-primary,
+  .composer-actions .cd-btn-ghost { width: 100%; justify-content: center; }
+}

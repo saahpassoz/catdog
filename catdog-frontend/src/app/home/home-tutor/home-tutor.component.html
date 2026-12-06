@@ -1,0 +1,245 @@
+<app-menu></app-menu>
+
+<main class="cd-page tutor-workspace">
+  <div *ngIf="error$ | async as errorMsg" class="cd-banner cd-banner-error" role="alert">
+    <span>{{ errorMsg }}</span>
+    <button type="button" class="cd-btn-secondary cd-btn-sm" (click)="loadInitialData()">
+      Tentar novamente
+    </button>
+  </div>
+
+  <div *ngIf="loading$ | async" class="cd-loading" role="status" aria-live="polite">
+    <i class="pi pi-spin pi-spinner" aria-hidden="true"></i>
+    <span>Carregando seus pets...</span>
+  </div>
+
+  <section class="pet-rail-section" aria-label="Meus pets">
+    <div class="pet-rail" role="tablist" aria-label="Selecionar pet">
+      <button
+        type="button"
+        class="pet-pill"
+        role="tab"
+        *ngFor="let pet of pets$ | async; trackBy: trackByPetId"
+        [attr.aria-selected]="(selectedPet$ | async)?.id === pet.id"
+        [class.is-active]="(selectedPet$ | async)?.id === pet.id"
+        (click)="selectPet(pet)"
+      >
+        <img [src]="getPetPhoto(pet)" [alt]="pet.nome" class="pet-rail-avatar" />
+        <span class="pet-rail-name">{{ pet.nome }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="pet-pill pet-pill-add"
+        (click)="openNewPetModal()"
+      >
+        <span class="pet-rail-add-icon" aria-hidden="true">
+          <i class="pi pi-plus"></i>
+        </span>
+        <span class="pet-rail-name">Novo pet</span>
+      </button>
+    </div>
+  </section>
+
+  <section
+    class="pet-summary"
+    aria-label="Resumo do pet selecionado"
+    *ngIf="selectedPet$ | async as pet; else noPetsState"
+  >
+    <div class="pet-summary-main">
+      <img [src]="getPetPhoto(pet)" [alt]="pet.nome" class="pet-summary-avatar" />
+      <div class="pet-summary-info">
+        <h1 class="pet-summary-name">{{ pet.nome }}</h1>
+        <p class="pet-summary-meta cd-text-secondary cd-text-sm">
+          <span>{{ pet.especie }}, {{ pet.raca }}</span>
+          <span aria-hidden="true">•</span>
+          <span class="cd-tabular">{{ pet.peso | number:'1.1-1':'pt-BR' }} kg</span>
+          <ng-container *ngIf="pet.dataNascimento">
+            <span aria-hidden="true">•</span>
+            <span class="cd-tabular">
+              {{ formatAge(pet.dataNascimento) }}
+              (nasc. {{ pet.dataNascimento | date:'dd/MM/yyyy':'':'pt-BR' }})
+            </span>
+          </ng-container>
+        </p>
+      </div>
+    </div>
+
+    <div class="pet-summary-action">
+      <a routerLink="/app-evento" class="cd-btn-primary">
+        <i class="pi pi-plus" aria-hidden="true"></i>
+        Novo evento
+      </a>
+    </div>
+  </section>
+
+  <ng-template #noPetsState>
+    <section class="cd-empty" *ngIf="(loading$ | async) === false">
+      <h1>Comece cadastrando seu pet</h1>
+      <p>Adicione seu cão ou gato para acompanhar consultas, vacinas, banhos e passeios.</p>
+      <button type="button" class="cd-btn-primary" (click)="openNewPetModal()">
+        <i class="pi pi-plus" aria-hidden="true"></i>
+        Novo pet
+      </button>
+    </section>
+  </ng-template>
+
+  <app-pet></app-pet>
+</main>
+
+<div
+  class="cd-modal-backdrop"
+  *ngIf="isNewPetModalOpen"
+  (click)="!isSavingPet && closeNewPetModal()"
+>
+  <div
+    class="cd-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="novo-pet-titulo"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="cd-modal-header">
+      <h2 id="novo-pet-titulo">Novo pet</h2>
+      <button
+        type="button"
+        class="cd-btn-ghost cd-btn-sm"
+        aria-label="Fechar janela"
+        [disabled]="isSavingPet"
+        (click)="closeNewPetModal()"
+      >
+        <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div *ngIf="submitError" class="cd-banner cd-banner-error" role="alert">
+      <span>{{ submitError }}</span>
+    </div>
+
+    <form [formGroup]="newPetForm" (ngSubmit)="submitNewPet()" novalidate class="pet-form">
+      <div class="cd-field">
+        <label for="pet-nome" class="cd-label">Nome do pet</label>
+        <input
+          id="pet-nome"
+          type="text"
+          class="cd-input"
+          formControlName="nome"
+          placeholder="Ex.: Pipoca"
+          autocomplete="off"
+        />
+        <span
+          class="cd-field-error"
+          *ngIf="newPetForm.get('nome')?.touched && newPetForm.get('nome')?.invalid"
+        >
+          Informe o nome do pet (mínimo 2 caracteres).
+        </span>
+      </div>
+
+      <div class="cd-field">
+        <span class="cd-label" id="pet-especie-label">Espécie</span>
+        <div
+          class="cd-segmented"
+          role="radiogroup"
+          aria-labelledby="pet-especie-label"
+        >
+          <button
+            type="button"
+            role="radio"
+            class="cd-segmented-btn"
+            *ngFor="let opt of especies"
+            [attr.aria-checked]="newPetForm.get('especie')?.value === opt"
+            [class.is-active]="newPetForm.get('especie')?.value === opt"
+            (click)="setEspecie(opt)"
+          >
+            {{ opt }}
+          </button>
+        </div>
+      </div>
+
+      <div class="pet-form-grid">
+        <div class="cd-field">
+          <label for="pet-raca" class="cd-label">Raça</label>
+          <input
+            id="pet-raca"
+            type="text"
+            class="cd-input"
+            formControlName="raca"
+            placeholder="Ex.: SRD, Golden, Siamês"
+          />
+        </div>
+
+        <div class="cd-field">
+          <label for="pet-peso" class="cd-label">Peso (kg)</label>
+          <input
+            id="pet-peso"
+            type="number"
+            step="0.1"
+            min="0.1"
+            max="150"
+            class="cd-input cd-tabular"
+            formControlName="peso"
+            placeholder="Ex.: 8.5"
+          />
+          <span
+            class="cd-field-error"
+            *ngIf="newPetForm.get('peso')?.touched && newPetForm.get('peso')?.invalid"
+          >
+            Informe um peso válido em kg.
+          </span>
+        </div>
+      </div>
+
+      <div class="cd-field">
+        <label for="pet-nascimento" class="cd-label">Data de nascimento</label>
+        <input
+          id="pet-nascimento"
+          type="date"
+          class="cd-input cd-tabular"
+          formControlName="dataNascimento"
+          [max]="todayIso"
+        />
+      </div>
+
+      <div class="cd-field">
+        <label for="pet-foto" class="cd-label">Foto do pet (opcional)</label>
+        <input
+          id="pet-foto"
+          type="file"
+          accept="image/*"
+          class="cd-input"
+          (change)="onPetPhotoSelected($event)"
+        />
+        <span class="cd-field-error" *ngIf="photoError">{{ photoError }}</span>
+
+        <div class="photo-preview-row" *ngIf="photoPreview">
+          <img [src]="photoPreview" alt="Pré-visualização do pet" class="photo-preview-img" />
+          <button type="button" class="cd-btn-ghost cd-btn-sm" (click)="removePhoto()">
+            Remover foto
+          </button>
+        </div>
+      </div>
+
+      <div class="cd-modal-footer">
+        <button
+          type="button"
+          class="cd-btn-secondary"
+          [disabled]="isSavingPet"
+          (click)="closeNewPetModal()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="cd-btn-primary"
+          [disabled]="newPetForm.invalid || isProcessingPhoto || isSavingPet"
+        >
+          {{
+            isProcessingPhoto
+              ? 'Processando foto...'
+              : (isSavingPet ? 'Salvando...' : 'Cadastrar pet')
+          }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
