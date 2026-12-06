@@ -1,0 +1,23 @@
+services:
+  catdog-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: catdog-app
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - Database__Provider=Sqlite
+      - ConnectionStrings__Sqlite=Data Source=/app/data/catdog.db
+      - Jwt__Key=${CATDOG_JWT_KEY:-CatDogProductionSecretKey_ChangeMe_Min32Chars!}
+      - Jwt__Issuer=CatDogApi
+      - Jwt__Audience=CatDogFrontend
+    volumes:
+      - catdog_data:/app/data
+      - catdog_uploads:/app/wwwroot/uploads
+    restart: unless-stopped
+
+volumes:
+  catdog_data:
+  catdog_uploads:
