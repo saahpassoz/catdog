@@ -4,7 +4,7 @@ WORKDIR /app/ui
 
 # Copia e instala dependências do Angular
 COPY catdog-frontend/package*.json ./
-RUN npm install
+RUN npm ci --legacy-peer-deps
 
 # Copia o código-fonte e builda o frontend
 COPY catdog-frontend/ ./
